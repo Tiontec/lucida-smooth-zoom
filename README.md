@@ -2,9 +2,9 @@
 
 **点一下 3×，档位先亮，画面从当前倍率平滑推近。** 按住倍率条左右滑动，转盘先跟手，取景画面随后追上。慢拖可以微调，快扫可以跨档，中途反向也能立刻接手。
 
-[**下载 AI 技能包 ZIP**](https://github.com/Tiontec/lucida-smooth-zoom/releases/latest/download/lucida-smooth-zoom.zip)　·　[离线试玩 HTML](https://github.com/Tiontec/lucida-smooth-zoom/releases/latest/download/lucida-smooth-zoom-demo.html)　·　[实测报告 PDF](references/measurement.pdf)　·　[全部发布资产](https://github.com/Tiontec/lucida-smooth-zoom/releases/latest)
+[**下载 AI 技能包 ZIP**](https://github.com/Tiontec/lucida-smooth-zoom/releases/latest/download/lucida-smooth-zoom.zip)　·　[**在线试玩**](https://htmlpreview.github.io/?https://github.com/Tiontec/lucida-smooth-zoom/blob/368ead85dacb86e6b981257d13d55e4d338ce33a/assets/web/index.html)　·　[实测报告 PDF](references/measurement.pdf)　·　[全部发布资产](https://github.com/Tiontec/lucida-smooth-zoom/releases/latest)
 
-![离线试玩界面。转盘控制热气球插画的取景范围，右侧对照目标、刻度和画面的变化。](references/preview.png)
+![在线试玩界面。转盘控制热气球插画的取景范围，右侧对照目标、刻度和画面的变化。](references/preview.png)
 
 ## 交给 AI 使用
 
@@ -14,7 +14,7 @@
 
 完整提示词见 [PROMPT.md](PROMPT.md)。支持目录式技能的工具也可以解压后加载 `lucida-smooth-zoom/SKILL.md`。普通聊天工具需要能读取附件和工程。GitHub 自动生成的仓库源码压缩包也可用于开发，发布资产里的专用 ZIP 另外包含已合并好的 `demo.html`。
 
-**想先试手感**，下载 HTML 后用浏览器打开。点 3×，再长按或左右滑动倍率条。观察黄色刻度线与紫色画面线之间的距离，试着在画面尚未停稳时反向操作。试玩使用矢量插画，无需网络和摄像头权限。
+**想先试手感**，点上方「在线试玩」即可在浏览器打开，不用下载。点 3×，再长按或左右滑动倍率条。观察黄色刻度线与紫色画面线之间的距离，试着在画面尚未停稳时反向操作。试玩使用矢量插画，不需要摄像头权限。需要离线使用时，可从[发行版下载离线 HTML](https://github.com/Tiontec/lucida-smooth-zoom/releases/latest/download/lucida-smooth-zoom-demo.html)。
 
 ## 接入工程
 
