@@ -1,0 +1,52 @@
+name: Publish verified AI skill
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build from the release tag and test the extracted skill
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          python3 scripts/package.py
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          unzip -q dist/lucida-smooth-zoom.zip -d "$RUNNER_TEMP/extracted"
+          (
+            cd "$RUNNER_TEMP/extracted/lucida-smooth-zoom"
+            python3 scripts/verify.py --engines web
+            python3 scripts/package.py
+            cmp dist/lucida-smooth-zoom.zip "$GITHUB_WORKSPACE/dist/lucida-smooth-zoom.zip"
+          )
+      - name: Upload assets, download and verify the draft, then publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          if state=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            [[ "$state" == true ]] || { echo "Already published. No changes made."; exit 0; }
+          else
+            gh release create "$tag" --verify-tag --draft --title "澄影丝滑变焦 · AI 技能包 $tag" --notes-file RELEASE.md
+          fi
+          gh release upload "$tag" dist/lucida-smooth-zoom.zip dist/lucida-smooth-zoom-demo.html dist/lucida-zoom-measurements.pdf dist/SHA256SUMS.txt --clobber
+          gh release download "$tag" --dir "$RUNNER_TEMP/roundtrip"
+          cmp dist/SHA256SUMS.txt "$RUNNER_TEMP/roundtrip/SHA256SUMS.txt"
+          (cd "$RUNNER_TEMP/roundtrip" && sha256sum --check SHA256SUMS.txt)
+          gh release edit "$tag" --draft=false --latest
+          gh release view "$tag" --json url,isDraft,assets --jq '{url,isDraft,files:[.assets[].name]}'
