@@ -14,3 +14,5 @@ acca8e4a4910acc06e1801e52d67730fea6ea8c11be7ec2e1b03da7435fea5b0 https://dl.goog
 dceeea34782641bd7ef5dfcf06b0c880e18c13bd8ffd3d759aa617ed71ebcf29 https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-util-android/1.10.2/ui-util-android-1.10.2.aar
 8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3 https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar
 66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9 https://repo.maven.apache.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar
+803d1a61481149431740ad1ff354c36066dff2a05500f0b179c61d77ad88ae16 https://dl.google.com/dl/android/maven2/androidx/camera/camera-core/1.5.2/camera-core-1.5.2.aar
+e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069 https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.jar

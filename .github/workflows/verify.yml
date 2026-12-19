@@ -6,6 +6,7 @@ on:
     paths:
       - 'assets/ios/**'
       - 'assets/android/**'
+      - 'examples/**'
       - 'assets/web/zoom.js'
       - 'tests/**'
       - 'scripts/check-*'

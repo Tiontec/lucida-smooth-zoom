@@ -24,6 +24,6 @@ while read -r hash url; do
     fi
     cp="$cp:$file"
 done < tests/kotlin/dependencies.txt
-kotlinc assets/android/*.kt tests/kotlin/ZoomMotionTest.kt \
+kotlinc assets/android/*.kt examples/android/*.kt tests/kotlin/ZoomMotionTest.kt \
     -Xplugin="$lib/compose-compiler-plugin.jar" -cp "$cp" -include-runtime -d "$tmp/all.jar"
 java -cp "$tmp/all.jar:$cp" org.junit.runner.JUnitCore com.littlekenzy.lumencam.domain.ZoomMotionTest

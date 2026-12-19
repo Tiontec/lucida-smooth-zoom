@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>澄影 · 丝滑变焦实验室</title>
+<style>
+:root{color-scheme:dark;--yellow:#ffda46;--lav:#c2b4ff;--muted:#a1a1af}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 23%,#211c31,#101018 58%,#0c0c11);min-height:100svh;display:grid;align-items:center;color:#f7f6fc;font:15px/1.55 system-ui,"PingFang SC",sans-serif}
+main{width:min(100% - 52px,1064px);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(25px,6vw,82px);margin:40px auto}
+header{display:flex;gap:14px;align-items:center;margin:0 0 22px}header b{font-size:18px;letter-spacing:.02em}header span{color:var(--muted);font:12px ui-monospace,monospace;letter-spacing:.15em}
+#preview{aspect-ratio:4/5;overflow:hidden;position:relative;border-radius:28px;isolation:isolate;box-shadow:0 26px 86px #0006}
+#scene{width:100%;height:100%;position:absolute;}
+#preview:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #fff2;border-radius:inherit;background:linear-gradient(#100b234d,transparent 16%,transparent 58%,#0b091ec7);z-index:1}
+#grid{position:absolute;inset:0;background:linear-gradient(to right,transparent calc(33.33% - .5px),#fff3 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),#fff3 66.66%,transparent calc(66.66% + .5px)),linear-gradient(to bottom,transparent calc(33.33% - .5px),#fff3 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),#fff3 66.66%,transparent calc(66.66% + .5px))}
+.status{position:absolute;z-index:2;top:20px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.08em;text-shadow:0 1px 5px #0009}
+.status b{font-variant-numeric:tabular-nums;font-size:17px}
+#touch{position:absolute;bottom:0;left:0;right:0;z-index:3;touch-action:none;user-select:none;height:140px;-webkit-user-select:none;-webkit-touch-callout:none;cursor:ew-resize}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+#pill{display:flex;gap:3px;position:absolute;padding:5px;bottom:23px;background:#100e19ce;border-radius:44px;left:50%;transform:translateX(-50%);transition:opacity .16s;max-width:98%}
+#pill button{font-weight:600;font-size:14px;min-width:42px;height:42px;padding:0 8px;white-space:nowrap;border-radius:30px;transition:background .19s,color .13s;touch-action:none}
+#pill button[aria-pressed=true]{background:#ffffff29;color:var(--yellow)}
+#dial{position:absolute;bottom:0;left:0;width:100%;height:140px;opacity:0;transform:translateY(54px);transition:opacity .2s,transform .32s cubic-bezier(.2,.9,.15,1.06);pointer-events:none}
+.open #pill{opacity:0;pointer-events:none}.open #dial{transform:none;opacity:1}
+h1{font-size:clamp(36px,4.6vw,58px);letter-spacing:-.05em;line-height:1.22;margin:0 0 15px;font-weight:780}
+h1 em{color:var(--yellow);font-style:normal}
+p{margin:0;color:#c6c4d0;font-size:16px}
+#values{display:flex;justify-content:space-between;margin:32px 0 15px;gap:8px}
+#values div{flex:1}#values b{font-size:clamp(22px,3vw,32px);white-space:nowrap;font-variant-numeric:tabular-nums;display:block;letter-spacing:-.03em;font-weight:600}
+#values span:before{content:"";display:inline-block;width:10px;height:3px;margin-right:7px;vertical-align:middle;border-radius:2px;background:currentColor}
+#values div:nth-child(2){color:var(--yellow)}#values div:nth-child(3){color:var(--lav)}
+#plot{width:100%;height:154px;display:block}
+#buttons{display:flex;gap:12px;margin:22px 0 0}
+#buttons button{font-weight:650;padding:13px 23px;border:1px solid #ffffff30;border-radius:32px}#buttons button:first-child{background:var(--yellow);color:#19151b;border-color:transparent}
+small{display:block;font-size:12px;color:var(--muted);margin-top:17px}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:22px;max-width:460px;width:calc(100% - 32px);margin:17px auto 26px}header{margin:0 0 12px}header svg{width:30px;height:30px}header span{font-size:10px}#preview{aspect-ratio:1.04}h1{font-size:31px;margin-bottom:9px}p{font-size:14px}#values{margin:15px 0 10px}#plot{height:104px}#buttons{margin:15px 0}#pill button{font-size:13px;min-width:36px;height:39px}#pill{bottom:14px}small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#dial,#pill,#pill button{transition:none}}
+</style></head>
+<body><main>
+<section>
+<header><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ffda46"/><g stroke="#171322" stroke-width="2.6"><circle cx="18" cy="18" r="11.5"/><circle cx="18" cy="18" r="6"/></g><circle cx="25" cy="10" r="3.1" fill="#fff5b1"/></svg><b>澄影</b><span>LUCIDA / ZOOM</span></header>
+<div id="preview">
+<svg id="scene" viewBox="0 0 480 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#273263"/><stop offset=".35" stop-color="#be658a"/><stop offset=".56" stop-color="#ffb565"/><stop offset="1" stop-color="#ffe297"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffcd3"/><stop offset="1" stop-color="#ffd57a"/></linearGradient>
+<linearGradient id="fabric"><stop stop-color="#ff9b3e"/><stop offset=".4" stop-color="#fc4123"/><stop offset="1" stop-color="#7a1235"/></linearGradient>
+<linearGradient id="rib"><stop stop-color="#fff9b4"/><stop offset=".5" stop-color="#ffca4b"/><stop offset="1" stop-color="#d14329"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffb27c"/><stop offset="1" stop-color="#4e3d74"/></linearGradient>
+<g id="balloon">
+<path d="M-6 11L-2 20M6 11L2 20" stroke="#52223a" stroke-width=".65"/>
+<path d="M-2 19h4l-.4 3h-3.2z" fill="#402038"/>
+<path d="M0 -19C20 -19 19 1 5 12L3 15H-3L-5 12C-19 1 -20 -19 0 -19" fill="url(#fabric)"/>
+<path d="M0 -19C-15 -19 -14 2 -4 13L-2 14C-9 1 -9 -19 0 -19M0 -19C14 -19 14 1 3 13L1 14C7 1 9 -19 0 -19" fill="url(#rib)"/>
+<path d="M0 -19Q-4 -8 -1 13H1Q4 -8 0 -19" fill="#ffd36e"/>
+<path d="M-10.6 6Q0 9 10.6 6L9 8Q0 10 -9 8Z" fill="#6a1835"/><path d="M-4 13H4L3 15H-3Z" fill="#6a1835"/>
+</g></defs>
+<rect width="480" height="600" fill="url(#sky)"/>
+<circle cx="256" cy="286" r="93" fill="#ffb261" opacity=".32"/><circle cx="256" cy="286" r="72" fill="url(#sun)"/>
+<g stroke="#ffdaa3" opacity=".5"><path d="M0 151h162m-125 9h71m242 27h113m-97 7h114M143 215h44"/></g>
+<path d="M0 213L29 231 61 215 115 268 163 283 180 308 221 320 247 330 292 317 329 288 350 284 378 247 391 252 466 195 480 207V428H0" fill="#d26c71"/>
+<path d="M0 224L48 249 93 278 127 280 182 345 223 361 262 358 331 300 365 283 381 290 423 256 480 232V425H0" fill="#99507a"/>
+<path d="M0 237L44 280 88 293 117 324 130 319 163 343 197 375 247 390 330 349 354 320 393 314 436 265 480 255V429H0" fill="#634277"/>
+<path d="M0 282L53 310 82 347 116 354 138 376 183 386 215 423 289 398 322 373 351 352 381 370 437 311 480 287V442H0" fill="#40355f"/>
+<rect y="415" width="480" height="185" fill="url(#lake)"/>
+<path d="M197 416H310L326 554H143Z" fill="#ffcb79" opacity=".37"/>
+<path d="M220 420h88m-126 8h92m-59 6h86m-34 6h57m-126 6h43m-10 6h73m-85 9h55m-109 13h86m22 4h73m-139 15h67" stroke="#ffeaad" stroke-width="2" opacity=".8"/>
+<path d="M0 301L93 386 136 406 156 423 61 453 210 520 0 551ZM480 324L417 366 381 416 344 427 457 460 365 487 480 515Z" fill="#252242"/>
+<path d="M0 371L97 453 123 483 199 501 325 572 360 490 480 382V600H0" fill="#17152c"/>
+<g fill="none" stroke="#502941" stroke-linecap="round"><path d="M135 228q4 -2 7 2q3 -4 8 -3m-36 -8q4 -1 6 2q3 -4 6 -3m40 18q3 -1 5 1q3 -3 6 -2"/></g>
+<use href="#balloon" transform="translate(98 279) scale(.47)"/><use href="#balloon" transform="translate(347 247) scale(.62)"/>
+<use href="#balloon" transform="translate(240 276)"/>
+</svg>
+<div id="grid"></div><div class="status"><span>取景模拟</span><b id="live">0.50×</b></div>
+<div id="touch" aria-label="点按或左右拖动变焦"><div id="pill"></div><canvas id="dial"></canvas></div></div>
+</section>
+<section><h1>体验<em>丝滑变焦</em></h1><p>点一下 3×，观察气球怎样靠近。长按或横滑下方的倍率条打开转盘，左滑推近，右滑拉远。</p>
+<div id="values"><div><span>目标</span><b id="goal">0.50×</b></div><div><span>刻度</span><b id="read">0.50×</b></div><div><span>画面</span><b id="view">0.50×</b></div></div>
+<canvas id="plot" aria-label="最近两秒的目标、刻度和画面倍率变化"></canvas>
+<div id="buttons"><button id="play">演示推拉</button><button id="reset">回到 0.5×</button></div>
+<small>最近 2 秒 · 对数坐标　｜　演示使用插图，不调用摄像头。</small>
+</section>
+</main>
+<script src="zoom.js"></script>
+<script src="demo.js"></script>
+</body></html>
