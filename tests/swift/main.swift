@@ -9,7 +9,7 @@ for hz in [24,30,60,90,120] {
             print(m.camera, m.selection, m.dial)
         }
     }
-    let marks = [0.5,1,2,3,5,10,15,20,25,30,50,80,100].map { log(CGFloat($0)) }
+    let marks: [CGFloat] = [0.5,1,2,3,5,10,15,20,25,30,50,80,100].map { CGFloat(log(Double($0))) }
     var g = ZoomGesture(zoom:m.camera, lower:0.5, upper:100, logStops:marks, width:390, sweep:30, time:0)
     for i in 1...240 {
         let v = g.move(points:CGFloat(i%12 - 4)*0.6,time:Double(i)*dt)

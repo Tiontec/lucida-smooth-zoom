@@ -3,7 +3,6 @@
 import argparse
 import math
 import os
-import sys
 from pathlib import Path
 import shutil
 import subprocess

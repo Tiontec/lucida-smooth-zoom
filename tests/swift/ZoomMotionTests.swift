@@ -60,7 +60,7 @@ enum ZoomMotionTests {
             a.advance([0.011,0.028,0.004,0.031,0.150][i%5])
             precondition((0.5...30).contains(a.camera) && (0.5...30).contains(a.dial))
         }
-        let marks = [0.5,1,2,3,5,10,15,20,25,30].map { log(CGFloat($0)) }
+        let marks: [CGFloat] = [0.5,1,2,3,5,10,15,20,25,30].map { CGFloat(log(Double($0))) }
         var g = ZoomGesture(zoom:1,lower:0.5,upper:30,logStops:marks,width:390,sweep:30,time:0)
         let x = g.move(points:2,time:0.06)
         precondition(x < 1.02 && g.released(at:0.15,cancelled:false) == 1)

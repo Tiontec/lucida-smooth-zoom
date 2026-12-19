@@ -106,4 +106,3 @@
   if(typeof module==="object" && module.exports) module.exports=api;
   else root.LucidaZoom=api;
 })(globalThis);
-
