@@ -1,0 +1,53 @@
+name: Native and replay checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/ios/**'
+      - 'assets/android/**'
+      - 'assets/web/zoom.js'
+      - 'tests/**'
+      - 'scripts/check-*'
+      - 'scripts/verify.py'
+      - '.github/workflows/verify.yml'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Type-check UIKit and AVFoundation
+        run: bash scripts/check-ios.sh
+      - name: Swift motion and gesture traces
+        run: python3 scripts/verify.py --engines swift
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Get pinned Kotlin compiler
+        run: |
+          curl --retry 3 -fLsS https://github.com/JetBrains/kotlin/releases/download/v2.3.20/kotlin-compiler-2.3.20.zip -o "$RUNNER_TEMP/kotlin.zip"
+          echo "222ba516cdc4052ce0be9d2ec6adf3c5c64fc53156d7dd91d1f5317809431b98  $RUNNER_TEMP/kotlin.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP/lucida-tools"
+          echo "$RUNNER_TEMP/lucida-tools/kotlinc/bin" >> "$GITHUB_PATH"
+      - name: Check JavaScript, Kotlin and Choreographer scheduling
+        run: python3 scripts/verify.py --engines kotlin web
+      - name: Compile the Compose control and run JUnit tests
+        run: |
+          if [ ! -e "$ANDROID_HOME/platforms/android-36/android.jar" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
+          fi
+          bash scripts/check-android.sh

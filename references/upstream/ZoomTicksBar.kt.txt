@@ -1,0 +1,50 @@
+@Composable
+fun ZoomTicksBar(
+    zoom: Float,
+    minZoom: Float,
+    maxZoom: Float,
+    formatZoom: (Float) -> String,
+    onZoomTo: (Float) -> Unit,
+    onToggleSlider: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val stops = remember(minZoom, maxZoom) { ZoomArc.stops(minZoom, maxZoom) }
+    // Give every stop a visible tap target. Horizontal travel is reserved for the wheel.
+    BoxWithConstraints(
+        modifier.fillMaxWidth().padding(horizontal = 12.dp).height(52.dp)
+            .liquidGlass(RoundedCornerShape(26.dp), overGpuGlass = true, rimWidth = 1.2.dp)
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        val cell = maxWidth / stops.size
+        val selected = stops.indexOfLast { zoom >= it - .001f }.coerceAtLeast(0)
+        val activeWidth = minOf(42.dp, cell)
+        val position by animateDpAsState(
+            cell * selected + (cell - activeWidth) / 2,
+            animationSpec = spring(dampingRatio = 1f, stiffness = 320f),
+            label = "变焦选中档位",
+        )
+        Box(Modifier.offset(x = position).width(activeWidth).height(38.dp)
+            .background(Color(0xE6222224), CircleShape))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            stops.forEachIndexed { index, stop ->
+                val active = index == selected
+                val label = formatZoom(if (active) zoom else stop)
+                val short = if (cell < 36.dp || !active) label.removeSuffix("×") else label
+                Box(
+                    Modifier.weight(1f).height(52.dp)
+                        .clickable { if (active) onToggleSlider() else onZoomTo(stop) }
+                        .semantics { contentDescription = if (active) "当前 $label，点按展开滑条，长按打开转盘" else "变焦到 $label" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    androidx.compose.material3.Text(
+                        short, maxLines = 1, softWrap = false,
+                        color = if (active) ChengyingUi.Accent else Color.White.copy(alpha = .9f),
+                        fontSize = if (cell < 29.dp && short.length > 2) 10.sp else 12.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                    )
+                }
+            }
+        }
+    }
+}

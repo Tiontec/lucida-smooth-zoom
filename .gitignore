@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.class
+*.jar
+*.zip
+*.swiftmodule
+*.swiftdoc
+.build/
+dist/
+.DS_Store
+.env*
+.venv/
